@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>컬처맵 - 내 주변 문화생활 & 축제 안내</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-map-marked-alt"></i>
+                <h1>컬처맵</h1>
+            </div>
+            <nav class="nav">
+                <a href="#home" class="nav-link active">홈</a>
+                <a href="#exhibitions" class="nav-link">전시</a>
+                <a href="#performances" class="nav-link">공연</a>
+                <a href="#festivals" class="nav-link">축제</a>
+                <a href="#map" class="nav-link">지도</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 배너 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>내 주변 문화생활을 한눈에</h2>
+            <p>공연, 전시, 축제 정보를 한 곳에서 확인하세요</p>
+            
+            <!-- 검색 바 -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="행사명, 장소, 키워드로 검색">
+                </div>
+                <button class="search-btn" onclick="searchEvents()">
+                    <i class="fas fa-search"></i> 검색
+                </button>
+            </div>
+
+            <!-- 빠른 필터 -->
+            <div class="quick-filters">
+                <button class="filter-btn" data-filter="전체">전체</button>
+                <button class="filter-btn" data-filter="전시">🎨 전시</button>
+                <button class="filter-btn" data-filter="공연">🎭 공연</button>
+                <button class="filter-btn" data-filter="축제">🎉 축제</button>
+                <button class="filter-btn" data-filter="이번주말">📅 이번 주말</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 필터 섹션 -->
+    <section class="filters-section">
+        <div class="container">
+            <div class="filters">
+                <div class="filter-group">
+                    <label><i class="fas fa-map-marker-alt"></i> 지역</label>
+                    <select id="regionFilter">
+                        <option value="">전체 지역</option>
+                        <option value="서울">서울</option>
+                        <option value="부산">부산</option>
+                        <option value="대구">대구</option>
+                        <option value="인천">인천</option>
+                        <option value="광주">광주</option>
+                        <option value="대전">대전</option>
+                        <option value="울산">울산</option>
+                        <option value="세종">세종</option>
+                        <option value="경기">경기</option>
+                        <option value="강원">강원</option>
+                        <option value="충북">충북</option>
+                        <option value="충남">충남</option>
+                        <option value="전북">전북</option>
+                        <option value="전남">전남</option>
+                        <option value="경북">경북</option>
+                        <option value="경남">경남</option>
+                        <option value="제주">제주</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar"></i> 기간</label>
+                    <select id="dateFilter">
+                        <option value="">전체 기간</option>
+                        <option value="today">오늘</option>
+                        <option value="thisweek">이번 주</option>
+                        <option value="thismonth">이번 달</option>
+                        <option value="nextmonth">다음 달</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-tag"></i> 장르</label>
+                    <select id="genreFilter">
+                        <option value="">전체 장르</option>
+                        <option value="전시">전시</option>
+                        <option value="공연">공연</option>
+                        <option value="축제">축제</option>
+                        <option value="체험">체험</option>
+                    </select>
+                </div>
+
+                <button class="apply-filter-btn" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i> 필터 적용
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 인기 행사 섹션 -->
+    <section class="popular-events">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-fire"></i> 이번 주 인기 행사
+            </h2>
+            <div class="events-grid" id="popularEvents">
+                <!-- 이벤트 카드는 JavaScript로 동적 생성 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 카테고리별 행사 -->
+    <section class="category-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-palette"></i> 전시
+            </h2>
+            <div class="events-grid" id="exhibitionEvents">
+                <!-- 전시 이벤트 카드 -->
+            </div>
+        </div>
+    </section>
+
+    <section class="category-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-theater-masks"></i> 공연
+            </h2>
+            <div class="events-grid" id="performanceEvents">
+                <!-- 공연 이벤트 카드 -->
+            </div>
+        </div>
+    </section>
+
+    <section class="category-section">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-flag"></i> 축제
+            </h2>
+            <div class="events-grid" id="festivalEvents">
+                <!-- 축제 이벤트 카드 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 지도 섹션 -->
+    <section class="map-section" id="map">
+        <div class="container">
+            <h2 class="section-title">
+                <i class="fas fa-map"></i> 주변 행사 지도
+            </h2>
+            <div class="map-container">
+                <div id="mapView" class="map-view">
+                    <div class="map-placeholder">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <p>카카오맵 API 연동 예정</p>
+                        <small>현재 위치 기반 주변 행사를 표시합니다</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>컬처맵</h3>
+                    <p>공공데이터를 활용한 내 주변 문화생활 및 축제 추천 플랫폼</p>
+                </div>
+                <div class="footer-section">
+                    <h4>데이터 출처</h4>
+                    <ul>
+                        <li>문화포털 (culture.go.kr)</li>
+                        <li>한국관광공사 (VisitKorea)</li>
+                        <li>지자체 공공데이터</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>연락처</h4>
+                    <p><i class="fas fa-envelope"></i> info@culturemap.com</p>
+                    <p><i class="fas fa-phone"></i> 02-1234-5678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 컬처맵. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 이벤트 상세 모달 -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+                <!-- 상세 정보가 여기에 표시됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
