@@ -170,6 +170,9 @@
                         <small>현재 위치 기반 주변 행사를 표시합니다</small>
                     </div>
                 </div>
+                <button id="myLocationBtn" class="map-control-btn" onclick="getCurrentLocation()">
+                    <i class="fas fa-crosshairs"></i> 내 위치
+                </button>
             </div>
         </div>
     </section>
@@ -212,6 +215,9 @@
         </div>
     </div>
 
+    <!-- API 키 설정 (git 제외) -->
+    <script src="apikey.js"></script>
+    <!-- 카카오맵 SDK는 script.js에서 동적으로 로드됩니다 -->
     <script src="script.js"></script>
 </body>
 </html>

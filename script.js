@@ -1,7 +1,7 @@
 // ============================================
 // API 키 설정
 // ============================================
-const API_CONFIG = {
+let API_CONFIG = {
     // 카카오 API 키 (필수)
     KAKAO_REST_API_KEY: 'YOUR_KAKAO_REST_API_KEY',
     KAKAO_JAVASCRIPT_KEY: 'YOUR_KAKAO_JAVASCRIPT_KEY',
@@ -14,6 +14,11 @@ const API_CONFIG = {
     WEATHER_API_KEY: 'YOUR_WEATHER_API_KEY'
 };
 
+// apikey.js가 로드되었다면 설정 덮어쓰기
+if (typeof API_KEY_CONFIG !== 'undefined') {
+    API_CONFIG = { ...API_CONFIG, ...API_KEY_CONFIG };
+}
+
 // 이벤트 데이터 (API 연동 후 제거)
 const sampleEvents = [];
 
@@ -25,6 +30,10 @@ let currentFilters = {
     search: ''
 };
 
+// 지도 객체
+let map;
+let currentLocationMarker;
+
 // 페이지 로드 시 실행
 document.addEventListener('DOMContentLoaded', function() {
     initializeApp();
@@ -35,6 +44,98 @@ function initializeApp() {
     displayEvents();
     setupEventListeners();
     setupQuickFilters();
+    loadKakaoSDK();
+}
+
+// 카카오맵 SDK 동적 로드
+function loadKakaoSDK() {
+    // API 키가 설정되지 않았으면 로드하지 않음
+    if (API_CONFIG.KAKAO_JAVASCRIPT_KEY === 'YOUR_KAKAO_JAVASCRIPT_KEY') {
+        console.warn('Kakao Maps API Key is missing.');
+        return;
+    }
+
+    const script = document.createElement('script');
+    script.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${API_CONFIG.KAKAO_JAVASCRIPT_KEY}&libraries=services&autoload=false`;
+    script.async = true;
+    
+    script.onload = () => {
+        kakao.maps.load(() => {
+            initMap();
+        });
+    };
+    
+    script.onerror = () => {
+        console.error('Failed to load Kakao Maps SDK.');
+    };
+    
+    document.head.appendChild(script);
+}
+
+// 지도 초기화
+function initMap() {
+    const mapContainer = document.getElementById('mapView');
+    
+    // 카카오맵 API가 로드되었는지 확인
+    if (typeof kakao === 'undefined' || !kakao.maps) {
+        console.error('Kakao Maps API is not loaded.');
+        return;
+    }
+
+    // 플레이스홀더 제거
+    mapContainer.innerHTML = '';
+
+    const mapOption = { 
+        center: new kakao.maps.LatLng(37.566826, 126.9786567), // 서울시청 중심
+        level: 3 // 지도의 확대 레벨
+    };
+
+    map = new kakao.maps.Map(mapContainer, mapOption); 
+    
+    // 지도 컨트롤 추가 (줌 컨트롤, 스카이뷰 등)
+    const zoomControl = new kakao.maps.ZoomControl();
+    map.addControl(zoomControl, kakao.maps.ControlPosition.RIGHT);
+    
+    const mapTypeControl = new kakao.maps.MapTypeControl();
+    map.addControl(mapTypeControl, kakao.maps.ControlPosition.TOPRIGHT);
+}
+
+// 현재 위치 가져오기
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        // 로딩 표시 등을 추가할 수 있음
+        
+        navigator.geolocation.getCurrentPosition(function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            const locPosition = new kakao.maps.LatLng(lat, lon);
+            
+            // 마커가 있다면 제거
+            if (currentLocationMarker) {
+                currentLocationMarker.setMap(null);
+            }
+            
+            // 마커 이미지 설정 (선택사항, 기본 마커 사용)
+            
+            // 마커 생성
+            currentLocationMarker = new kakao.maps.Marker({  
+                map: map, 
+                position: locPosition
+            }); 
+            
+            // 지도 중심 이동
+            map.setCenter(locPosition);
+            
+        }, function(error) {
+            console.error(error);
+            let msg = '위치 정보를 가져올 수 없습니다.';
+            if (error.code === 1) msg = '위치 정보 제공을 허용해주세요.';
+            alert(msg);
+        });
+    } else {
+        alert('이 브라우저에서는 위치 서비스를 지원하지 않습니다.');
+    }
 }
 
 // 이벤트 리스너 설정

@@ -356,6 +356,7 @@ body {
 
 .map-container {
     margin-top: 2rem;
+    position: relative;
 }
 
 .map-view {
@@ -390,6 +391,31 @@ body {
 
 .map-placeholder small {
     color: var(--text-color);
+}
+
+/* 지도 컨트롤 버튼 */
+.map-control-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+    background: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 25px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--dark-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.map-control-btn:hover {
+    background: var(--primary-color);
+    color: white;
 }
 
 /* 푸터 */

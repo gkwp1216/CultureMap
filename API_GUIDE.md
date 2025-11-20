@@ -18,8 +18,8 @@
 **설정 방법:**
 ```javascript
 // script.js 파일의 API_CONFIG에 입력
-KAKAO_JAVASCRIPT_KEY: 'your_javascript_key_here',
-KAKAO_REST_API_KEY: 'your_rest_api_key_here',
+KAKAO_JAVASCRIPT_KEY: 'bc093adb260764a6b24b453357c8e820',
+KAKAO_REST_API_KEY: '8c680b3768966df7d4aa1861a4c9ea49',
 ```
 
 **플랫폼 등록 (중요):**
@@ -46,7 +46,7 @@ KAKAO_REST_API_KEY: 'your_rest_api_key_here',
 
 **설정 방법:**
 ```javascript
-CULTURE_PORTAL_API_KEY: 'your_culture_portal_key_here',
+CULTURE_PORTAL_API_KEY: '6c4b8eb6-e709-441b-b2d9-11021b41d147',
 ```
 
 **API 문서:**
@@ -72,7 +72,7 @@ CULTURE_PORTAL_API_KEY: 'your_culture_portal_key_here',
 
 **설정 방법:**
 ```javascript
-TOUR_API_KEY: 'your_tour_api_key_here',
+TOUR_API_KEY: 'a840a5ad65e360f78621fc44725022e66f951d3659cea20e297a7a1b21e2929a',
 ```
 
 **API 문서:**
@@ -98,7 +98,7 @@ TOUR_API_KEY: 'your_tour_api_key_here',
 
 **설정 방법:**
 ```javascript
-WEATHER_API_KEY: 'your_weather_api_key_here',
+WEATHER_API_KEY: 'a840a5ad65e360f78621fc44725022e66f951d3659cea20e297a7a1b21e2929a',
 ```
 
 ---
