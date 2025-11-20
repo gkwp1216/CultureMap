@@ -45,6 +45,130 @@ function initializeApp() {
     setupEventListeners();
     setupQuickFilters();
     loadKakaoSDK();
+    // fetchCultureEvents(); // 문화포털 API 대신 한국관광공사 API 사용
+    fetchTourEvents();
+}
+
+// 한국관광공사 API 호출 (국문 관광정보 서비스)
+async function fetchTourEvents() {
+    const apiKey = API_CONFIG.TOUR_API_KEY;
+    if (!apiKey || apiKey === 'YOUR_TOUR_API_KEY') {
+        console.warn('Tour API Key is missing.');
+        return;
+    }
+
+    // 한국관광공사 국문 관광정보 서비스 - 행사정보조회
+    // EndPoint: https://apis.data.go.kr/B551011/KorService1/searchFestival1
+    const baseUrl = 'https://apis.data.go.kr/B551011/KorService1/searchFestival1';
+    
+    const today = new Date();
+    const formatDate = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}${month}${day}`;
+    };
+
+    // 쿼리 스트링 구성
+    // 공공데이터포털은 키를 인코딩하지 않고 그대로 보내야 하는 경우가 많음 (이미 인코딩된 키라면)
+    // 하지만 URLSearchParams는 자동으로 인코딩을 수행함.
+    // 따라서 직접 쿼리 스트링을 조합하는 것이 안전함.
+    
+    const queryString = [
+        `serviceKey=${encodeURIComponent(apiKey)}`, // 키를 인코딩해서 전송 시도
+        `numOfRows=20`,
+        `pageNo=1`,
+        `MobileOS=ETC`,
+        `MobileApp=CultureMap`,
+        `_type=json`,
+        `eventStartDate=${formatDate(today)}`,
+        `arrange=A`
+    ].join('&');
+
+    const targetUrl = `${baseUrl}?${queryString}`;
+    
+    // [중요] VPN 사용 시 프록시 서버가 차단될 수 있습니다.
+    // 따라서 프록시를 제거하고 직접 호출합니다.
+    // 주의: 브라우저에서 직접 호출 시 CORS 에러가 발생할 수 있습니다.
+    // Chrome 확장 프로그램(Allow CORS)을 설치하고 활성화해주세요.
+    
+    try {
+        console.log('Fetching Tour events directly from:', targetUrl);
+        
+        const response = await fetch(targetUrl);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const textData = await response.text();
+        console.log('Raw API Response:', textData); // 응답 내용 확인용 로그
+
+        let data;
+        try {
+            data = JSON.parse(textData);
+        } catch (e) {
+            // XML일 경우 파싱 시도 (공공데이터포털 에러 메시지는 XML로 오는 경우가 많음)
+            if (textData.includes('<OpenAPI_ServiceResponse>')) {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(textData, "text/xml");
+                const returnAuthMsg = xmlDoc.getElementsByTagName('returnAuthMsg')[0]?.textContent;
+                const returnReasonCode = xmlDoc.getElementsByTagName('returnReasonCode')[0]?.textContent;
+                throw new Error(`API Error: ${returnAuthMsg} (Code: ${returnReasonCode})`);
+            }
+            throw new Error('Invalid JSON response');
+        }
+
+        console.log('Tour API Response:', data);
+
+        const items = data.response?.body?.items?.item;
+        
+        if (items) {
+            const newEvents = items.map(item => ({
+                id: item.contentid,
+                title: item.title,
+                startDate: item.eventstartdate,
+                endDate: item.eventenddate,
+                place: item.addr1 || '장소 정보 없음',
+                realmName: '축제',
+                area: item.addr1 ? item.addr1.split(' ')[0] : '기타',
+                thumbnail: item.firstimage || item.firstimage2 || '', // 이미지가 없을 수 있음
+                gpsX: item.mapx,
+                gpsY: item.mapy,
+                category: '축제', // 한국관광공사 행사정보는 대부분 축제/행사
+                description: item.tel ? `문의: ${item.tel}` : '상세 정보는 클릭하여 확인하세요.'
+            }));
+            
+            console.log('Parsed events:', newEvents);
+            
+            // 기존 데이터에 추가
+            newEvents.forEach(event => sampleEvents.push(event));
+            
+            // 화면 갱신
+            displayEvents();
+        } else {
+            console.log('No events found.');
+        }
+        
+    } catch (error) {
+        console.error('Error fetching tour events:', error);
+    }
+}
+
+/*
+// 문화포털 API 호출 (사용 안함)
+async function fetchCultureEvents() {
+    // ...existing code...
+}
+*/
+
+// 카테고리 매핑 헬퍼 함수
+function mapCategory(realmName) {
+    if (!realmName) return '기타';
+    if (realmName.includes('전시') || realmName.includes('미술')) return '전시';
+    if (realmName.includes('연극') || realmName.includes('뮤지컬') || realmName.includes('음악') || realmName.includes('무용') || realmName.includes('클래식')) return '공연';
+    if (realmName.includes('축제') || realmName.includes('행사')) return '축제';
+    return '기타';
 }
 
 // 카카오맵 SDK 동적 로드
@@ -56,17 +180,21 @@ function loadKakaoSDK() {
     }
 
     const script = document.createElement('script');
-    script.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${API_CONFIG.KAKAO_JAVASCRIPT_KEY}&libraries=services&autoload=false`;
+    // https 프로토콜 명시
+    script.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${API_CONFIG.KAKAO_JAVASCRIPT_KEY}&libraries=services&autoload=false`;
     script.async = true;
     
     script.onload = () => {
+        console.log('Kakao Maps SDK loaded successfully');
         kakao.maps.load(() => {
             initMap();
         });
     };
     
-    script.onerror = () => {
-        console.error('Failed to load Kakao Maps SDK.');
+    script.onerror = (e) => {
+        console.error('Failed to load Kakao Maps SDK.', e);
+        // API 키 확인을 위한 로그
+        console.log('Used API Key:', API_CONFIG.KAKAO_JAVASCRIPT_KEY);
     };
     
     document.head.appendChild(script);
