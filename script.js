@@ -75,7 +75,7 @@ async function fetchTourEvents() {
     // 따라서 직접 쿼리 스트링을 조합하는 것이 안전함.
     
     const queryString = [
-        `serviceKey=${encodeURIComponent(apiKey)}`, // 키를 인코딩해서 전송 시도
+        `serviceKey=${apiKey}`, // 일반 인증키를 그대로 사용 (이미 적절한 형태로 제공됨)
         `numOfRows=20`,
         `pageNo=1`,
         `MobileOS=ETC`,
